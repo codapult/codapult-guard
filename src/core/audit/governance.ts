@@ -10,8 +10,8 @@ import {
   loadGuardWaivers,
   withGuardStateLock,
   GUARD_DIR,
-  type GuardProposalDecision,
 } from '../guard.js';
+import type { GuardProposalDecision } from '../policy/schemas.js';
 import { GUARD_RUN_RETENTION, listGuardRuns } from '../history/runs.js';
 
 export interface GuardGovernanceAudit {

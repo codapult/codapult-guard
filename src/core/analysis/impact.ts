@@ -1,5 +1,5 @@
-import type { GuardContract } from '../guard.js';
 import { buildModuleTargetGraph, type ProjectModel } from '../discovery/discovery.js';
+import type { GuardContract } from '../policy/schemas.js';
 
 export interface GuardImpactAnalysis {
   requestedFiles: string[];

@@ -26,8 +26,8 @@ import {
   type GuardContractIssue,
   type GuardReport,
   type GuardPolicySnapshot,
-  type GuardPolicySurfacePolicy,
 } from '../guard.js';
+import type { GuardPolicySurfacePolicy } from '../policy/schemas.js';
 import { analyzeProjectImpact, type GuardImpactAnalysis } from '../analysis/impact.js';
 import { discoverProject } from '../discovery/discovery.js';
 import {

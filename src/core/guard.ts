@@ -35,33 +35,46 @@ import {
   guardContractsFileSchema,
   guardProposalSchema,
   guardWaiversFileSchema,
+  type GuardAgentConfig,
+  type GuardAgentConfigOutput,
+  type GuardApprovalPolicy,
+  type GuardBudget,
+  type GuardConfig,
+  type GuardContract,
+  type GuardProposalDecision,
+  type GuardProposalFile,
+  type GuardRule,
+  type GuardWaiver,
+  type GuardWaiverDecision,
 } from './policy/schemas.js';
-import type {
-  GuardAdapterName,
-  GuardApprovalMode,
-  GuardContractKind,
-  GuardBudgetMetric,
-  GuardRuleKind,
-  GuardRuleStatus,
-  GuardSeverity,
-  GuardToolMode,
+import type { GuardApprovalMode, GuardBudgetMetric, GuardSeverity } from './model/types.js';
+export type {
+  GuardAgentConfig,
+  GuardAgentConfigOutput,
+  GuardApprovalPolicy,
+  GuardBudget,
+  GuardConfig,
+  GuardContract,
+  GuardGitHubActionsPolicy,
+  GuardPolicySurfacePolicy,
+  GuardProposalDecision,
+  GuardProposalFile,
+  GuardRule,
   GuardWaiver,
-  GuardWaiverPolicy,
   GuardWaiverDecision,
-} from './model/types.js';
+  GuardWaiverPolicy,
+} from './policy/schemas.js';
 
 export type {
   GuardAdapterName,
   GuardApprovalMode,
   GuardContractKind,
   GuardBudgetMetric,
+  GuardRequiredStage,
   GuardRuleKind,
   GuardRuleStatus,
   GuardSeverity,
   GuardToolMode,
-  GuardWaiver,
-  GuardWaiverPolicy,
-  GuardWaiverDecision,
 } from './model/types.js';
 export type GuardOutcomeStatus =
   | 'pass'
@@ -127,95 +140,6 @@ export function classifyGuardOutcome(input: GuardOutcomeInput): GuardOutcomeStat
   if (input.incomplete) return 'incomplete';
   return (input.warnings ?? 0) > 0 ? 'warning' : 'pass';
 }
-export interface GuardContract {
-  id: string;
-  statement: string;
-  kind?: GuardContractKind | undefined;
-  severity?: GuardSeverity | undefined;
-  scope?: string[] | undefined;
-  entrypoints?: string[] | undefined;
-  exclude?: string[] | undefined;
-  guidance?: string[] | undefined;
-  references?: string[] | undefined;
-  mustImport?: string[] | undefined;
-  mustNotImport?: string[] | undefined;
-  mustCall?: string[] | undefined;
-  fromPackages?: string[] | undefined;
-  mustNotImportPackages?: string[] | undefined;
-  status?: GuardRuleStatus | undefined;
-  confidence?: 'high' | 'medium' | 'low' | undefined;
-  evidence?: string[] | undefined;
-}
-
-export interface GuardRule {
-  id: string;
-  description: string;
-  severity: GuardSeverity;
-  kind: GuardRuleKind;
-  patterns: string[];
-  files?: string[] | undefined;
-  status?: GuardRuleStatus | undefined;
-  confidence?: 'high' | 'medium' | 'low' | undefined;
-  evidence?: string[] | undefined;
-}
-
-export interface GuardBudget {
-  id: string;
-  description: string;
-  metric: GuardBudgetMetric;
-  scope: string[];
-  limit: number;
-  severity: GuardSeverity;
-  reason: string;
-  status?: GuardRuleStatus | undefined;
-  evidence?: string[] | undefined;
-}
-
-export interface GuardConfig {
-  version: 1;
-  revision?: number | undefined;
-  contentFingerprint?: string | undefined;
-  rules: GuardRule[];
-  contracts?: GuardContract[] | undefined;
-  budgets?: GuardBudget[] | undefined;
-  approval?: GuardApprovalPolicy | undefined;
-  waiverPolicy?: GuardWaiverPolicy | undefined;
-  protectedPaths?: string[] | undefined;
-  policySurface?: GuardPolicySurfacePolicy | undefined;
-  githubActions?: GuardGitHubActionsPolicy | undefined;
-}
-
-export interface GuardPolicySurfacePolicy {
-  paths: {
-    pattern: string;
-    kind:
-      | 'ci-workflow'
-      | 'guard-policy'
-      | 'ownership'
-      | 'dependency-input'
-      | 'tool-config'
-      | 'ignore-config'
-      | 'suppression-source'
-      | 'custom';
-    severity: 'warning' | 'error';
-  }[];
-}
-
-export interface GuardGitHubActionsPolicy {
-  workflows: {
-    path: string;
-    job: string;
-    requiredRunIncludes: string[];
-    requiredNeeds?: string[] | undefined;
-    requirePullRequest?: boolean | undefined;
-    requireUnfilteredPullRequest?: boolean | undefined;
-    requireUnconditionalJob?: boolean | undefined;
-    requireFullShaActions?: boolean | undefined;
-    disallowContinueOnError?: boolean | undefined;
-    maxPermissions?: Record<string, 'none' | 'read' | 'write'> | undefined;
-  }[];
-}
-
 export function getGuardPolicyMutationPolicy(
   guardConfig: GuardConfig | undefined,
 ): GuardPolicyMutationPolicy {
@@ -299,12 +223,6 @@ export function getGuardPolicyMutationPolicy(
   };
 }
 
-export interface GuardApprovalPolicy {
-  mode: GuardApprovalMode;
-  allowMcpApproval: boolean;
-  requireDistinctActor: boolean;
-}
-
 export type GuardPolicyMutationId =
   | 'init.force'
   | 'proposal.approve'
@@ -340,37 +258,6 @@ export interface GuardPolicyMutationPolicy {
   operations: GuardPolicyMutationDescriptor[];
 }
 
-export interface GuardProposalFile {
-  version: 1;
-  generatedAt: string;
-  generatedBy?: string | undefined;
-  proposalId?: string | undefined;
-  projectFingerprint?: string | undefined;
-  revision?: number | undefined;
-  contentFingerprint?: string | undefined;
-  rules: GuardRule[];
-  contracts: GuardContract[];
-  questions: string[];
-  decisions?: GuardProposalDecision[] | undefined;
-}
-
-export interface GuardProposalDecision {
-  decisionId?: string | undefined;
-  id: string;
-  type: 'rule' | 'contract';
-  decision: 'approved' | 'rejected';
-  decidedAt: string;
-  proposalId?: string | undefined;
-  proposalFingerprint?: string | undefined;
-  revision?: number | undefined;
-  source?: 'cli' | 'mcp' | 'external' | undefined;
-  proposalAuthor?: string | undefined;
-  actor?: string | undefined;
-  commit?: string | undefined;
-  policyFingerprint?: string | undefined;
-  policyRevision?: number | undefined;
-}
-
 interface GuardPolicyTransaction {
   version: 1;
   createdAt: string;
@@ -379,28 +266,6 @@ interface GuardPolicyTransaction {
 }
 
 export type GuardProposalFreshness = 'current' | 'stale' | 'unknown';
-
-export interface GuardAgentConfig {
-  version: 1;
-  tools: GuardToolMode;
-  tooling: Partial<Record<GuardAdapterName, { script: string; enabled: boolean }>>;
-  completionGate: {
-    enabled: boolean;
-    maxIterations: number;
-    projectChecks: boolean;
-    checks: ('lint' | 'typecheck' | 'test' | 'build')[];
-    requiredStages?: GuardRequiredStage[] | undefined;
-  };
-}
-
-export type GuardRequiredStage =
-  | 'runtime'
-  | 'project-checks'
-  | 'adapters'
-  | 'architecture-policy'
-  | 'policy-surface'
-  | 'ci-integrity'
-  | 'verification-scope';
 
 export interface GuardFinding {
   ruleId: string;
@@ -496,7 +361,7 @@ export const defaultGuardConfig: GuardConfig = {
   waiverPolicy: { warningDays: 14 },
 };
 
-export const defaultGuardAgentConfig: GuardAgentConfig = {
+export const defaultGuardAgentConfig: GuardAgentConfigOutput = {
   version: 1,
   tools: 'auto',
   tooling: {},
@@ -852,7 +717,7 @@ export function fingerprintGuardConfig(guardConfig: GuardConfig): string {
         ...(guardConfig.policySurface
           ? {
               policySurface: {
-                paths: [...guardConfig.policySurface.paths]
+                paths: [...(guardConfig.policySurface.paths ?? [])]
                   .map((entry) => ({ ...entry, severity: entry.severity ?? 'error' }))
                   .sort((left, right) =>
                     `${left.pattern}:${left.kind}:${left.severity}`.localeCompare(
@@ -1164,15 +1029,19 @@ export function isGuardAgentConfig(value: unknown): value is GuardAgentConfig {
   return guardAgentConfigSchema.safeParse(value).success;
 }
 
-export function loadGuardAgentConfig(root: string): GuardAgentConfig {
+export function loadGuardAgentConfig(root: string): GuardAgentConfigOutput {
   const path = resolve(root, GUARD_AGENT_FILE);
   if (!existsSync(path)) return defaultGuardAgentConfig;
   const value = readJson(path);
-  if (!isGuardAgentConfig(value)) throw new GuardConfigError(GUARD_AGENT_FILE);
-  return value;
+  const parsed = guardAgentConfigSchema.safeParse(value);
+  if (!parsed.success) throw new GuardConfigError(GUARD_AGENT_FILE);
+  return parsed.data;
 }
 
-export function writeGuardAgentConfig(root: string, agentConfig = defaultGuardAgentConfig): void {
+export function writeGuardAgentConfig(
+  root: string,
+  agentConfig: GuardAgentConfig = defaultGuardAgentConfig,
+): void {
   writeGuardArtifact(root, GUARD_AGENT_FILE, agentConfig);
 }
 

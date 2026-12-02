@@ -53,6 +53,7 @@ import {
   GuardWaiverError,
   writeGuardAgentConfig,
   defaultGuardAgentConfig,
+  isGuardAgentConfig,
   loadGuardProposals,
   recordGuardProposalDecision,
   writeGuardProposals,
@@ -67,7 +68,9 @@ import {
   buildGuardReviewPacket,
   classifyGuardOutcome,
   getGuardPolicyMutationPolicy,
+  type GuardAgentConfig,
 } from './guard.js';
+import { guardConfigSchema } from './policy/schemas.js';
 
 const config: GuardConfig = {
   version: 1,
@@ -386,6 +389,14 @@ describe('scanGuard', () => {
     expect(fingerprintGuardConfig(reordered)).toBe(fingerprintGuardConfig(config));
   });
 
+  it('treats omitted policy-surface paths as an empty list in fingerprints', () => {
+    const omittedPaths: GuardConfig = { ...config, policySurface: {} };
+    const emptyPaths: GuardConfig = { ...config, policySurface: { paths: [] } };
+
+    expect(guardConfigSchema.safeParse(omittedPaths).success).toBe(true);
+    expect(fingerprintGuardConfig(omittedPaths)).toBe(fingerprintGuardConfig(emptyPaths));
+  });
+
   it('rejects duplicate policy IDs before verification', () => {
     const issues = validateGuardPolicy('/project', {
       ...config,
@@ -656,6 +667,32 @@ describe('guard contracts', () => {
 
     expect(loadGuardAgentConfig(root).completionGate.maxIterations).toBe(5);
     expect(existsSync(join(root, GUARD_AGENT_FILE))).toBe(true);
+  });
+
+  it('applies agent configuration defaults when loading a valid partial policy', () => {
+    const root = createProject({});
+    const agentConfig: GuardAgentConfig = {
+      version: 1,
+      tools: 'auto',
+      completionGate: {
+        enabled: true,
+        maxIterations: 3,
+        projectChecks: true,
+        checks: [],
+      },
+    };
+
+    expect(isGuardAgentConfig(agentConfig)).toBe(true);
+    writeGuardAgentConfig(root, agentConfig);
+
+    expect(loadGuardAgentConfig(root)).toEqual({
+      ...agentConfig,
+      tooling: {},
+      completionGate: {
+        ...agentConfig.completionGate,
+        requiredStages: ['architecture-policy'],
+      },
+    });
   });
 
   it('fails closed when agent, proposal, or baseline artifacts are malformed', () => {

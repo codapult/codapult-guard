@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { parseDocument } from 'yaml';
-import type { GuardGitHubActionsPolicy } from '../guard.js';
+import type { GuardGitHubActionsPolicy } from '../policy/schemas.js';
 
 export interface GuardCiIntegrityIssue {
   code:

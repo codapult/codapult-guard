@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { GuardGitHubActionsPolicy } from '../guard.js';
+import type { GuardGitHubActionsPolicy } from '../policy/schemas.js';
 import { auditGitHubActions } from './github-actions.js';
 
 const roots: string[] = [];
