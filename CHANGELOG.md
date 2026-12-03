@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.2](https://github.com/codapult/codapult-guard/compare/v0.14.1...v0.14.2) (2026-12-03)
+
+### Bug Fixes
+
+* **policy:** apply parsed defaults when loading config ([fc4da9c](https://github.com/codapult/codapult-guard/commit/fc4da9cceccb438c84cdfe1b12f9e3ec6e13d881))
+
 ## [0.14.1](https://github.com/codapult/codapult-guard/compare/v0.14.0...v0.14.1) (2026-11-10)
 
 ### Bug Fixes
