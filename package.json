@@ -4,7 +4,7 @@
   "mcpName": "io.github.codapult/guard",
   "description": "Local-first architecture guardrails for JavaScript and TypeScript projects, with first-class support for Next.js SaaS and AI-assisted development",
   "license": "MIT",
-  "packageManager": "pnpm@12.16.1+sha512.091d1dee7927575661b25dab3c2ae31cafc1c54d6b71ed6a6600cf0c1cb10434a447eae14015f1b23e2e6bedeed79df94a932e2164d2832280dce3fb32f656d1",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "engines": {
     "node": ">=20.19.0"
   },
@@ -101,9 +101,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "commander": "^15.0.0",
+    "commander": "^15.1.0",
     "picocolors": "^1.1.1",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "ts-morph": "^28.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "yaml": "^2.9.1",
@@ -115,15 +115,15 @@
     "@js-toolkit/prettier-config": "^1.0.1",
     "@js-toolkit/tsconfig": "^1.0.1",
     "@release-it/conventional-changelog": "^12.0.2",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitest/coverage-v8": "^5.0.5",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
-    "prettier": "^3.9.10",
-    "release-it": "^21.1.2",
-    "typescript-eslint": "^8.72.1",
-    "vitest": "^5.0.5"
+    "prettier": "^3.10.2",
+    "release-it": "^21.2.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }
