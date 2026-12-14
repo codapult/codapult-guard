@@ -42,7 +42,7 @@ export const guardWaiverPolicySchema = z
     maxDays: z.number().int().positive().max(3650).optional(),
   })
   .refine((policy) => policy.maxDays === undefined || policy.maxDays >= policy.warningDays, {
-    message: 'waiverPolicy.maxDays must be greater than or equal to warningDays',
+    error: 'waiverPolicy.maxDays must be greater than or equal to warningDays',
     path: ['maxDays'],
   });
 
