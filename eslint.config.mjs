@@ -14,9 +14,8 @@ const eslintConfig = defineConfig([
   {
     files: ['**/*.test.ts'],
     rules: {
+      // Tests use non-null assertions to state fixture and result-shape expectations.
       '@typescript-eslint/no-non-null-assertion': 'off',
-      '@typescript-eslint/unbound-method': 'off',
-      '@typescript-eslint/no-empty-function': 'off',
     },
   },
 ]);
